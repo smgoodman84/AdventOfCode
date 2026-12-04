@@ -5,7 +5,7 @@ namespace AdventOfCode._2026.Day04;
 
 public class Day04 : Day
 {
-    public Day04() : base(2026, 4, "Day04/input_2026_04.txt", "7984", "", true)
+    public Day04() : base(2026, 4, "Day04/input_2026_04.txt", "7984", "1999", false)
     {
 
     }
@@ -67,6 +67,11 @@ public class Day04 : Day
     
     public override string Part2()
     {
-        return String.Empty;
+        var input = string.Join("", InputLines);
+        
+        var instruction = GetInstruction(input);
+        TraceLine(instruction);
+        
+        return instruction.Length.ToString();
     }
 }
