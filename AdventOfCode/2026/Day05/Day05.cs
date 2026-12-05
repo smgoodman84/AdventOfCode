@@ -6,7 +6,7 @@ namespace AdventOfCode._2026.Day05;
 
 public class Day05 : Day
 {
-    public Day05() : base(2026, 5, "Day05/input_2026_05.txt", "17676", "", true)
+    public Day05() : base(2026, 5, "Day05/input_2026_05.txt", "17676", "40180768", false)
     {
 
     }
@@ -147,13 +147,13 @@ public class Day05 : Day
             var commandResult = Calculate(commands);
             results[commandResult] = commandString;
             
-            TraceLine($"{commandString} = {commandResult}");
+            // TraceLine($"{commandString} = {commandResult}");
         }
 
         var final = 0;
         foreach (var result in results.OrderBy(x => x.Key))
         {
-            TraceLine($"{result.Key} FROM {result.Value}");
+            // TraceLine($"{result.Key} FROM {result.Value}");
             final += result.Key;
         }
         return final.ToString();
@@ -161,6 +161,62 @@ public class Day05 : Day
     
     public override string Part2()
     {
-        return string.Empty;
+        var overflowAt = 10000;
+        
+        var reachableMap = Enumerable.Range(0, overflowAt)
+            .ToDictionary(
+                x => x,
+                x => (ReachedFrom)null
+            );
+
+        reachableMap[0] = new ReachedFrom
+        {
+            PreviousValue = 0,
+            Key = "noop"
+        };
+
+        List<int> newValues = new List<int>();
+        newValues.Add(0);
+        while (newValues.Any())
+        {
+            List<int> newNewValues = new List<int>();
+            foreach (var newValue in newValues)
+            {
+                foreach (var command in _commands.Keys)
+                {
+                    var produced = _commands[command](newValue);
+                    if (produced >= overflowAt)
+                    {
+                        produced = newValue;
+                    }
+                    
+                    if (reachableMap[produced] == null)
+                    {
+                        newNewValues.Add(produced);
+                        reachableMap[produced] = new ReachedFrom
+                        {
+                            PreviousValue = newValue,
+                            Key = command
+                        };
+                        
+                        TraceLine($"{produced} reached from {newValue} {command}");
+                    }
+                }
+            }
+
+            newValues = newNewValues;
+        }
+
+        var result = reachableMap.Keys
+            .Where(k => reachableMap[k] != null)
+            .Sum();
+        
+        return result.ToString();
+    }
+
+    private class ReachedFrom
+    {
+        public int PreviousValue { get; set; }
+        public string Key { get; set; }
     }
 }
